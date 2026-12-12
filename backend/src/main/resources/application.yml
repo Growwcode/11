@@ -8,8 +8,11 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/playnova}
-      auto-index-creation: true
+      # Managed in MongoIndexBootstrap so dirty shared Atlas DBs don't crash boot
+      auto-index-creation: false
     redis:
+      # Prefer REDIS_URL on Render (Key Value / Redis); else host/port locally
+      url: ${REDIS_URL:}
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
@@ -21,7 +24,8 @@ spring:
       time-to-live: 5m
 
 server:
-  port: ${SERVER_PORT:8080}
+  # Render injects PORT; local uses SERVER_PORT
+  port: ${PORT:${SERVER_PORT:8080}}
   error:
     include-message: never
     include-binding-errors: never

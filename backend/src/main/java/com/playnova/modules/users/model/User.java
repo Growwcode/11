@@ -6,10 +6,20 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "users")
+@CompoundIndexes({
+		@CompoundIndex(
+				name = "users_mobile_unique",
+				def = "{'mobile': 1}",
+				unique = true,
+				partialFilter = "{'mobile': {'$type': 'string'}}"
+		)
+})
 public class User {
 
 	@Id
@@ -17,10 +27,10 @@ public class User {
 
 	private String fullName;
 
-	@Indexed(unique = true, background = true)
+	/** Unique when present; partial index ignores missing/null (shared DBs). */
 	private String mobile;
 
-	@Indexed(unique = true, sparse = true, background = true)
+	@Indexed(unique = true, sparse = true)
 	private String email;
 
 	private String avatar;
