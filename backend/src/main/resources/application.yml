@@ -11,8 +11,8 @@ spring:
       # Managed in MongoIndexBootstrap so dirty shared Atlas DBs don't crash boot
       auto-index-creation: false
     redis:
-      # Prefer REDIS_URL on Render (Key Value / Redis); else host/port locally
-      url: ${REDIS_URL:}
+      # Do NOT set spring.data.redis.url to empty — that crashes Boot.
+      # RedisConfig uses REDIS_URL if set, otherwise host/port.
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
@@ -24,8 +24,9 @@ spring:
       time-to-live: 5m
 
 server:
-  # Render injects PORT; local uses SERVER_PORT
+  # Render injects PORT (default 10000); local uses 8080
   port: ${PORT:${SERVER_PORT:8080}}
+  address: 0.0.0.0
   error:
     include-message: never
     include-binding-errors: never
